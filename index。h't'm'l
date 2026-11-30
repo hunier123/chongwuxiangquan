@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>PetCollar · Wokwi 手机看板</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#07111f;--card:#101e31;--card2:#0b1728;--line:#1e3552;
+    --text:#e8f1ff;--muted:#8fa6c4;--accent:#38bdf8;
+    --good:#34d399;--warn:#fbbf24;--bad:#fb7185;--sos:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--text);
+    background:radial-gradient(900px 500px at 10% -10%,#12304e 0%,transparent 55%),
+               radial-gradient(700px 400px at 110% 10%,#0d2b3f 0%,transparent 50%),
+               var(--bg);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  h1{font-size:20px;margin:0;letter-spacing:.4px}
+  .sub{font-size:11px;color:var(--muted);letter-spacing:1.2px}
+  .badge{font-size:11px;padding:6px 10px;border-radius:999px;background:#243449;color:var(--muted);white-space:nowrap}
+  .badge.good{color:#062e21;background:var(--good)}
+  .badge.warn{color:#3a2600;background:var(--warn)}
+  .badge.bad{color:#3d0713;background:var(--bad)}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+        border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+  .banner{border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:800;font-size:18px;
+          display:flex;justify-content:space-between;align-items:center;gap:10px;background:#16324a;border:1px solid var(--line)}
+  .banner small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px}
+  .banner.ok{background:#0f2f25;border-color:#1f7a5c;color:#a7f3d0}
+  .banner.warn{background:#3a2a0a;border-color:#a16207;color:#fde68a}
+  .banner.bad{background:#3b0d18;border-color:#9f1239;color:#fecdd3}
+  .banner.sos{background:#0b2447;border-color:#1d4ed8;color:#bfdbfe}
+  .map-wrap{position:relative;border-radius:16px;overflow:hidden;background:#08131f;border:1px solid var(--line)}
+  canvas{display:block;width:100%;height:auto}
+  .watermark{position:absolute;right:10px;bottom:8px;font-size:10px;color:#64809e;letter-spacing:1.5px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+  .stat{padding:13px 14px;margin:0}
+  .label{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800}
+  .value{font-size:22px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+  .unit{font-size:12px;color:var(--muted);font-weight:600;margin-left:2px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .log{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto}
+  .log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #172a40;font-size:12px}
+  .log li:last-child{border-bottom:0}
+  .log time{color:var(--muted);white-space:nowrap}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  footer{font-size:11px;color:#647c9a;text-align:center;line-height:1.6;margin-top:16px}
+  @media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>🐾 PetCollar <span style="color:#647c9a;font-size:13px">/ SIM</span></h1>
+      <div class="sub">WOKWI VIRTUAL COLLAR · HTTP LIVE TELEMETRY</div>
+    </div>
+    <span id="conn" class="badge">连接中…</span>
+  </header>
+
+  <div id="banner" class="banner ok">
+    <span id="alertTitle">等待数据…</span>
+    <small id="alertSub">SIMULATION ONLY</small>
+  </div>
+
+  <section class="card" style="padding:10px">
+    <div class="map-wrap">
+      <canvas id="map" width="720" height="440"></canvas>
+      <div class="watermark">SIMULATION MAP · NOT REAL GPS</div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#34d399"></i>家 / 安全</span>
+      <span><i class="dot" style="background:#fbbf24"></i>100 m 围栏</span>
+      <span><i class="dot" style="background:#fb7185"></i>宠物位置</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card stat"><div class="label">距家</div><div class="value"><span id="dist">--</span><span class="unit">m</span></div></div>
+    <div class="card stat"><div class="label">体表温度</div><div class="value"><span id="body">--</span><span class="unit">°C</span></div></div>
+    <div class="card stat"><div class="label">环境温度</div><div class="value"><span id="amb">--</span><span class="unit">°C</span></div></div>
+    <div class="card stat"><div class="label">电量</div><div class="value"><span id="batt">--</span><span class="unit">V</span></div></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><div class="label">最近事件</div><span id="lastSeen" class="badge">--</span></div>
+    <ul id="log" class="log"><li><span>等待项圈数据…</span><time>--</time></li></ul>
+    <p class="hint">数据来源：Wokwi ESP32 串口 → 本机桥接 → ntfy 公共实例 → 本页面（Wokwi WiFi 网关故障时的备用链路）。GPS 为虚拟坐标，仅用于功能演示。</p>
+  </section>
+
+  <footer>
+    主题：<code id="topic">...</code><br>
+    手机 / 电脑打开本页即可看项圈状态 · 页面每帧自动更新
+  </footer>
+</main>
+
+<script>
+const TOPIC = new URLSearchParams(location.search).get('topic') || 'petcollar-demo-chongwuxiangquan';
+const $ = id => document.getElementById(id);
+document.getElementById('topic').textContent = TOPIC;
+
+const state = {
+  home: {lat: 39.908600, lon: 116.397500},
+  pet: null, dist: null, body: null, amb: null, batt: null,
+  alert: 'NONE', sos: false, muted: false,
+  trail: [], lastAt: 0, connected: false
+};
+let logRows = [];
+let eventSource = null;
+
+function setConn(text, cls) {
+  const el = $('conn');
+  el.textContent = text;
+  el.className = 'badge ' + (cls || '');
+}
+function fmt(n, d = 1) {
+  return (n === null || n === undefined || Number.isNaN(Number(n))) ? '--' : Number(n).toFixed(d);
+}
+function ts() {
+  return new Date().toLocaleTimeString('zh-CN', {hour12:false});
+}
+function pushLog(text) {
+  logRows.unshift({text, t: ts()});
+  logRows = logRows.slice(0, 8);
+  $('log').innerHTML = logRows.map(r =>
+    `<li><span>${r.text}</span><time>${r.t}</time></li>`).join('');
+}
+function alertClass(a) {
+  if (a === 'SOS') return 'sos';
+  if (a === 'FENCE' || a === 'TEMP') return 'bad';
+  if (a === 'HEAT' || a === 'BATT') return 'warn';
+  return 'ok';
+}
+function alertText(a) {
+  return {
+    OK: '正常 · 项圈在线',
+    HEAT: '环境热应激',
+    BATT: '低电量',
+    FENCE: '围栏越界',
+    TEMP: '体表温度过高',
+    SOS: 'SOS 紧急寻找'
+  }[a] || '等待数据…';
+}
+
+function drawMap() {
+  const c = $('map'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const cx = W / 2, cy = H / 2;
+  const range = 350; // meters, fixed for demo
+  const scale = Math.min(W, H) * 0.42 / range;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#08131f';
+  ctx.fillRect(0, 0, W, H);
+
+  // grid
+  ctx.strokeStyle = '#12283e';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) {
+    const x = (W / 10) * i, y = (H / 10) * i;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // rings
+  const rings = [
+    {r:100, color:'#fbbf24'},
+    {r:200, color:'#1e3552'},
+    {r:300, color:'#1e3552'}
+  ];
+  rings.forEach(ring => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, ring.r * scale, 0, Math.PI * 2);
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = ring.r === 100 ? 3 : 1.5;
+    ctx.setLineDash(ring.r === 100 ? [] : [6, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = ring.color;
+    ctx.font = '16px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(ring.r + 'm', cx, cy - ring.r * scale - 6);
+    ctx.textAlign = 'left';
+  });
+
+  // home
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#34d399'; ctx.fill();
+  ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 18px system-ui';
+  ctx.fillText('HOME', cx + 14, cy + 24);
+
+  // trail
+  if (state.trail.length > 1) {
+    ctx.beginPath();
+    state.trail.forEach((p, i) => {
+      const dx = (p.lon - state.home.lon) * 111320 * Math.cos(state.home.lat * Math.PI/180);
+      const dy = (p.lat - state.home.lat) * 110540;
+      const x = cx + dx * scale, y = cy - dy * scale;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  // pet
+  if (state.pet) {
+    const dx = (state.pet.lon - state.home.lon) * 111320 * Math.cos(state.home.lat * Math.PI/180);
+    const dy = (state.pet.lat - state.home.lat) * 110540;
+    const x = cx + dx * scale, y = cy - dy * scale;
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.fillStyle = state.alert === 'OK' ? '#34d399' : (state.alert === 'SOS' ? '#60a5fa' : '#fb7185');
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    if (state.dist === null || state.dist > 5) {
+      ctx.fillStyle = '#e8f1ff'; ctx.font = 'bold 15px system-ui';
+      ctx.fillText('PET', x + 15, y - 10);
+    }
+  }
+
+  // compass
+  ctx.fillStyle = '#64809e'; ctx.font = '14px system-ui';
+  ctx.fillText('N', cx - 5, 20);
+  ctx.beginPath(); ctx.moveTo(cx, 26); ctx.lineTo(cx - 6, 38); ctx.lineTo(cx + 6, 38); ctx.closePath();
+  ctx.fillStyle = '#64809e'; ctx.fill();
+}
+
+function render() {
+  const b = $('banner');
+  b.className = 'banner ' + alertClass(state.alert);
+  $('alertTitle').textContent = alertText(state.alert);
+  $('alertSub').textContent = state.muted ? 'MUTED · SIMULATION' : 'SIMULATION ONLY';
+
+  $('dist').textContent = state.dist === null ? '--' : Math.round(state.dist);
+  $('body').textContent = fmt(state.body, 1);
+  $('amb').textContent = fmt(state.amb, 1);
+  $('batt').textContent = fmt(state.batt, 2);
+
+  if (state.lastAt) {
+    const age = Math.max(0, Math.round((Date.now() - state.lastAt) / 1000));
+    $('lastSeen').textContent = age + 's 前';
+    if (age > 12) setConn('数据中断', 'bad');
+    else setConn(state.connected ? '● HTTP LIVE' : '连接中…', state.connected ? 'good' : 'warn');
+  }
+  drawMap();
+}
+
+function handlePayload(p) {
+  if (p.homeLat && p.homeLon) state.home = {lat: Number(p.homeLat), lon: Number(p.homeLon)};
+  if (p.lat !== undefined && p.lon !== undefined) {
+    state.pet = {lat: Number(p.lat), lon: Number(p.lon)};
+    if (!state.trail.length ||
+        Math.abs(state.trail[state.trail.length-1].lat - state.pet.lat) > 1e-7 ||
+        Math.abs(state.trail[state.trail.length-1].lon - state.pet.lon) > 1e-7) {
+      state.trail.push(state.pet);
+      state.trail = state.trail.slice(-50);
+    }
+  }
+  state.dist = p.dist !== undefined ? Number(p.dist) : state.dist;
+  state.body = p.body !== undefined ? Number(p.body) : state.body;
+  state.amb = p.amb !== undefined ? Number(p.amb) : state.amb;
+  state.batt = p.batt !== undefined ? Number(p.batt) : state.batt;
+  state.sos = !!p.sos;
+  state.muted = !!p.muted;
+  const a = (p.alert || 'OK').toUpperCase();
+  if (a !== state.alert) {
+    state.alert = a;
+    pushLog('状态 → ' + alertText(a));
+  }
+  state.lastAt = Date.now();
+  state.connected = true;
+  render();
+}
+
+function connect() {
+  setConn('连接 ntfy…', 'warn');
+  const url = 'https://ntfy.envs.net/' + encodeURIComponent(TOPIC) + '/sse?since=5m';
+  eventSource = new EventSource(url);
+
+  eventSource.onopen = () => {
+    state.connected = true;
+    setConn('● HTTP LIVE', 'good');
+    pushLog('已连接 ntfy：' + TOPIC);
+  };
+
+  eventSource.onmessage = ev => {
+    let env;
+    try { env = JSON.parse(ev.data); } catch { return; }
+    if (env.event && env.event !== 'message') return;
+    if (!env.message) return;
+    try {
+      handlePayload(JSON.parse(env.message));
+    } catch (e) {
+      pushLog('JSON 解析失败：' + e.message);
+    }
+  };
+
+  eventSource.onerror = () => {
+    state.connected = false;
+    setConn('ntfy 重连中…', 'bad');
+  };
+}
+
+// 每秒刷新“X 秒前”，地图只在数据更新时重绘
+setInterval(() => {
+  if (state.lastAt) {
+    const age = Math.round((Date.now() - state.lastAt)/1000);
+    $('lastSeen').textContent = age + 's 前';
+    if (age > 12) setConn('数据中断', 'bad');
+  }
+}, 1000);
+
+drawMap();
+render();
+connect();
+</script>
+</body>
+</html>
