@@ -1,0 +1,16 @@
+# chongwuxiangquan - 宠物项圈 Wokwi 仿真
+
+ESP32 宠物项圈定位与围栏报警仿真项目。
+
+## 在线演示
+- 手机看板: https://hunier123.github.io/chongwuxiangquan/
+- Wokwi 仿真: https://wokwi.com/projects/480649358452265985
+
+## 文件
+- index.html 手机看板
+- sketch.ino Wokwi 固件
+- diagram.json 电路连接
+- wokwi_screenshot.png 运行截图
+
+## 说明
+看板通过 ntfy 公共 topic 接收 Wokwi 串口桥接数据；GPS 为虚拟坐标，仅用于功能演示。
