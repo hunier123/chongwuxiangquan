@@ -28,6 +28,11 @@
   .badge.good{color:#062e21;background:var(--good)}
   .badge.warn{color:#3a2600;background:var(--warn)}
   .badge.bad{color:#3d0713;background:var(--bad)}
+  .wokwi{display:flex;align-items:center;justify-content:space-between;gap:10px;
+         padding:11px 14px;margin-bottom:12px;border:1px solid #1d4ed8;border-radius:14px;
+         background:#0b2447;color:#bfdbfe;text-decoration:none}
+  .wokwi strong{font-size:13px;letter-spacing:.3px}
+  .wokwi span{font-size:11px;color:#93c5fd;font-weight:700;white-space:nowrap}
   .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
         border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
   .banner{border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:800;font-size:18px;
@@ -67,6 +72,11 @@
     <span id="conn" class="badge">连接中…</span>
   </header>
 
+  <a class="wokwi" href="https://wokwi.com/projects/480649358452265985" target="_blank" rel="noopener">
+    <strong>🔌 Wokwi 仿真电路</strong>
+    <span>打开项目 ↗</span>
+  </a>
+
   <div id="banner" class="banner ok">
     <span id="alertTitle">等待数据…</span>
     <small id="alertSub">SIMULATION ONLY</small>
@@ -99,7 +109,9 @@
 
   <footer>
     主题：<code id="topic">...</code><br>
-    手机 / 电脑打开本页即可看项圈状态 · 页面每帧自动更新
+    <a href="https://wokwi.com/projects/480649358452265985" target="_blank" rel="noopener"
+       style="color:#93c5fd;text-decoration:none">Wokwi 仿真电路 ↗</a>
+    · 手机 / 电脑打开本页即可看项圈状态 · 页面每帧自动更新
   </footer>
 </main>
 
