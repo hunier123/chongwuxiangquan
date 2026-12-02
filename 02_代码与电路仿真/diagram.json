@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "author": "PetCollar Wokwi Simulation",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "bodyNTC",
+      "top": 20,
+      "left": 360,
+      "attrs": {
+        "temperature": "38.6"
+      }
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "ambNTC",
+      "top": 20,
+      "left": 540,
+      "attrs": {
+        "temperature": "26"
+      }
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": 200,
+      "left": 360,
+      "attrs": {
+        "pins": "full",
+        "background": "blue",
+        "color": "white"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 220,
+      "left": 720,
+      "attrs": {
+        "volume": "0.4",
+        "mode": "smooth"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led",
+      "top": 360,
+      "left": 360,
+      "attrs": {
+        "color": "red",
+        "label": "ALARM"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rLed",
+      "top": 430,
+      "left": 360,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnOut",
+      "top": 550,
+      "left": 90,
+      "attrs": {
+        "color": "green",
+        "label": "OUT +100m",
+        "key": "O",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnIn",
+      "top": 550,
+      "left": 180,
+      "attrs": {
+        "color": "blue",
+        "label": "HOME",
+        "key": "I",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnMute",
+      "top": 550,
+      "left": 270,
+      "attrs": {
+        "color": "yellow",
+        "label": "MUTE 60s",
+        "key": "M",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnSos",
+      "top": 550,
+      "left": 360,
+      "attrs": {
+        "color": "red",
+        "label": "SOS",
+        "key": "S",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potBatt",
+      "top": 550,
+      "left": 520,
+      "attrs": {
+        "value": "800"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+
+    ["esp:3V3", "bodyNTC:VCC", "red", []],
+    ["esp:GND.1", "bodyNTC:GND", "black", []],
+    ["esp:34", "bodyNTC:OUT", "green", []],
+
+    ["esp:3V3", "ambNTC:VCC", "red", []],
+    ["esp:GND.2", "ambNTC:GND", "black", []],
+    ["esp:35", "ambNTC:OUT", "green", []],
+
+    ["esp:GND.1", "lcd:VSS", "black", []],
+    ["esp:5V", "lcd:VDD", "red", []],
+    ["esp:GND.1", "lcd:V0", "black", []],
+    ["esp:13", "lcd:RS", "blue", []],
+    ["esp:GND.1", "lcd:RW", "black", []],
+    ["esp:12", "lcd:E", "blue", []],
+    ["esp:14", "lcd:D4", "green", []],
+    ["esp:18", "lcd:D5", "green", []],
+    ["esp:19", "lcd:D6", "green", []],
+    ["esp:23", "lcd:D7", "green", []],
+    ["esp:5V", "lcd:A", "red", []],
+    ["esp:GND.2", "lcd:K", "black", []],
+
+    ["esp:GND.2", "buzzer:1", "black", []],
+    ["esp:25", "buzzer:2", "purple", []],
+
+    ["esp:2", "led:A", "orange", []],
+    ["led:C", "rLed:1", "black", []],
+    ["rLed:2", "esp:GND.1", "black", []],
+
+    ["esp:32", "btnOut:1.l", "green", []],
+    ["btnOut:2.l", "esp:GND.3", "black", []],
+    ["esp:33", "btnIn:1.l", "blue", []],
+    ["btnIn:2.l", "esp:GND.3", "black", []],
+    ["esp:26", "btnMute:1.l", "yellow", []],
+    ["btnMute:2.l", "esp:GND.3", "black", []],
+    ["esp:27", "btnSos:1.l", "red", []],
+    ["btnSos:2.l", "esp:GND.3", "black", []],
+
+    ["esp:3V3", "potBatt:VCC", "red", []],
+    ["esp:GND.2", "potBatt:GND", "black", []],
+    ["esp:VN", "potBatt:SIG", "green", []]
+  ],
+  "dependencies": {}
+}
